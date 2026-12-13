@@ -24,6 +24,22 @@ npm run dev             # http://localhost:4000
 The frontend proxies `/api` to this API (see its `vite.config.js`), so
 `npm run dev` in the frontend folder and `npm run dev` here run together.
 
+## Building the site into the backend
+
+The site is served by this server from `backend/dist`, so one Node app hosts
+both the site and the API.
+
+```bash
+cd backend
+npm run build:site      # builds ../frontend and copies it to backend/dist
+npm start               # site at http://localhost:4000, API at /api
+```
+
+`backend/dist` is committed on purpose: on Hostinger the Node app runs from
+the backend folder and cannot reach `../frontend`. Run `npm run build:site`
+before you push, so the deployed files match the source. The site uses
+absolute `/assets/...` paths, so it must be served at the domain root.
+
 ## Environment variables
 
 | Variable                | Purpose                                        |
