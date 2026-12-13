@@ -1,9 +1,11 @@
 # Dependencies
 node_modules/
 
-# Build output
-dist/
-dist-ssr/
+# Build output (backend/dist is committed on purpose: Hostinger serves the
+# built site from the backend folder)
+/frontend/dist/
+/frontend/dist-ssr/
+/backend/public/
 
 # Secrets and local settings
 .env

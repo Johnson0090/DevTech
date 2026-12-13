@@ -1,5 +1,6 @@
-// Build the React site and copy it into backend/public so this server can
-// host the site and the API together.
+// Build the React site and copy it into backend/dist so this server can host
+// the site and the API together. Commit backend/dist: Hostinger runs Node from
+// the backend folder and cannot see ../frontend.
 //
 // Run from the backend folder: npm run build:site
 
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const frontendDir = path.resolve(backendDir, '../frontend')
 const distDir = path.join(frontendDir, 'dist')
-const publicDir = path.join(backendDir, 'public')
+const distTarget = path.join(backendDir, 'dist')
 
 function run(command, args, cwd) {
   return new Promise((resolve, reject) => {
@@ -32,7 +33,7 @@ try {
   process.exit(1)
 }
 
-await rm(publicDir, { recursive: true, force: true })
-await cp(distDir, publicDir, { recursive: true })
+await rm(distTarget, { recursive: true, force: true })
+await cp(distDir, distTarget, { recursive: true })
 
-console.log(`Site copied to ${publicDir}`)
+console.log(`Site copied to ${distTarget}`)

@@ -57,9 +57,9 @@ export function createApp() {
   app.use('/api/uploads', uploadsRouter)
   app.use('/api/hero-slides', heroSlidesRouter)
 
-  // Serve the built React site from backend/public when it exists.
+  // Serve the built React site from backend/dist when it exists.
   // Build it with: npm run build:site
-  const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public')
+  const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist')
   const siteIndex = path.join(siteDir, 'index.html')
   if (existsSync(siteIndex)) {
     app.use(express.static(siteDir, { index: false, maxAge: '1h' }))
