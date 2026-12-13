@@ -1,3 +1,6 @@
+import path from 'node:path'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -19,7 +22,22 @@ export function createApp() {
   const app = express()
 
   app.set('trust proxy', 1)
-  app.use(helmet())
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          // Cloudinary holds the uploaded images.
+          imgSrc: ["'self'", 'data:', 'https:'],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          fontSrc: ["'self'", 'data:'],
+          connectSrc: ["'self'", 'https:'],
+          frameAncestors: ["'self'"],
+        },
+      },
+    }),
+  )
   app.use(cors({ origin: env.clientOrigin.split(',').map((item) => item.trim()) }))
   app.use(express.json({ limit: '200kb' }))
 
@@ -38,6 +56,18 @@ export function createApp() {
   app.use('/api/analytics', analyticsRouter)
   app.use('/api/uploads', uploadsRouter)
   app.use('/api/hero-slides', heroSlidesRouter)
+
+  // Serve the built React site from backend/public when it exists.
+  // Build it with: npm run build:site
+  const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public')
+  const siteIndex = path.join(siteDir, 'index.html')
+  if (existsSync(siteIndex)) {
+    app.use(express.static(siteDir, { index: false, maxAge: '1h' }))
+    app.get(/^(?!\/api).*/, (req, res, next) => {
+      if (!req.accepts('html')) return next()
+      return res.sendFile(siteIndex, (error) => (error ? next() : undefined))
+    })
+  }
 
   app.use(notFoundHandler)
   app.use(errorHandler)
