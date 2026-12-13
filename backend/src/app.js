@@ -62,6 +62,11 @@ export function createApp() {
   const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist')
   const siteIndex = path.join(siteDir, 'index.html')
   if (existsSync(siteIndex)) {
+    // Hashed asset files never change, so they can be cached for a long time.
+    app.use(
+      '/assets',
+      express.static(path.join(siteDir, 'assets'), { maxAge: '1y', immutable: true }),
+    )
     app.use(express.static(siteDir, { index: false, maxAge: '1h' }))
     app.get(/^(?!\/api).*/, (req, res, next) => {
       if (!req.accepts('html')) return next()

@@ -2,8 +2,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import dotenv from 'dotenv'
 
+// Look for .env next to this backend folder, wherever the app is started from.
+const here = path.dirname(fileURLToPath(import.meta.url))
+dotenv.config({ path: path.resolve(here, '../../.env'), quiet: true })
 dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env'), quiet: true })
 dotenv.config({ quiet: true })
+dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true })
 
 const required = (name) => {
   const value = process.env[name]
